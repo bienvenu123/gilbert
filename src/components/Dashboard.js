@@ -1,5 +1,9 @@
 import React, { useState } from 'react';
 import { authService } from '../services';
+import PatientManagement from './PatientManagement';
+import SurgeonManagement from './SurgeonManagement';
+import AnesthesistManagement from './AnesthesistManagement';
+import InsuranceManagement from './InsuranceManagement';
 import './Dashboard.css';
 
 function Dashboard() {
@@ -83,6 +87,10 @@ function Dashboard() {
   const menuItems = [
     { id: 'dashboard', name: 'Dashboard', icon: '📊' },
     { id: 'order', name: 'Order', icon: '🛒' },
+    { id: 'patients', name: 'Patients', icon: '🏥' },
+    { id: 'surgeons', name: 'Surgeons', icon: '👨‍⚕️' },
+    { id: 'anesthesists', name: 'Anesthesists', icon: '💉' },
+    { id: 'insurances', name: 'Insurance', icon: '🛡️' },
     { id: 'statistic', name: 'Statistic', icon: '📈' },
     { id: 'product', name: 'Product', icon: '📦' },
     { id: 'stock', name: 'Stock', icon: '📊' },
@@ -171,7 +179,16 @@ function Dashboard() {
         </div>
 
         <div className="content-body">
-          <div className="tabs-container">
+          {/* Render different content based on active menu */}
+          {activeMenu === 'patients' && <PatientManagement />}
+          {activeMenu === 'surgeons' && <SurgeonManagement />}
+          {activeMenu === 'anesthesists' && <AnesthesistManagement />}
+          {activeMenu === 'insurances' && <InsuranceManagement />}
+          
+          {/* Original Order Management */}
+          {activeMenu === 'order' && (
+            <>
+              <div className="tabs-container">
             <div className="tabs">
               <button
                 className={`tab ${activeTab === 'all' ? 'active' : ''}`}
@@ -310,6 +327,16 @@ function Dashboard() {
               </button>
             </div>
           </div>
+            </>
+          )}
+
+          {/* Placeholder for other menu items */}
+          {['dashboard', 'statistic', 'product', 'stock', 'offer'].includes(activeMenu) && (
+            <div className="placeholder-content">
+              <h3>Coming Soon</h3>
+              <p>This section is under development.</p>
+            </div>
+          )}
         </div>
       </div>
     </div>

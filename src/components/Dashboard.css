@@ -775,3 +775,24 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Placeholder Content */
+.placeholder-content {
+  text-align: center;
+  padding: 100px 20px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+}
+
+.placeholder-content h3 {
+  font-size: 24px;
+  color: #1a1a1a;
+  margin-bottom: 10px;
+}
+
+.placeholder-content p {
+  font-size: 16px;
+  color: #888;
+}
+
