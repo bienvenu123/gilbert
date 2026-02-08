@@ -28,7 +28,6 @@ app.use("/api/surgeons", surgeonRoutes);
 app.use("/api/users", userRoutes);
 
 // Basic error handler
-// eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
   // eslint-disable-next-line no-console
   console.error(err);
