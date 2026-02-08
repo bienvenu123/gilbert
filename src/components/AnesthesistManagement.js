@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { anesthesistService } from '../services';
 import './ManagementPage.css';
 
-function AnesthesistManagement() {
+function AnesthesistManagement({ canDelete = true }) {
   const [anesthesists, setAnesthesists] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -182,11 +182,13 @@ function AnesthesistManagement() {
                           <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" strokeWidth="2" strokeLinecap="round"/>
                         </svg>
                       </button>
-                      <button className="btn-icon delete" onClick={() => handleDelete(anesthesist._id || anesthesist.id)} title="Delete">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                          <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" strokeWidth="2" strokeLinecap="round"/>
-                        </svg>
-                      </button>
+                      {canDelete && (
+                        <button className="btn-icon delete" onClick={() => handleDelete(anesthesist._id || anesthesist.id)} title="Delete">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" strokeWidth="2" strokeLinecap="round"/>
+                          </svg>
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}

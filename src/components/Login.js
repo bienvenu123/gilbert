@@ -27,18 +27,13 @@ function Login() {
         return;
       }
       
-      // Redirect to appropriate dashboard based on role
-      switch(userRole.toLowerCase()) {
-        case 'admin':
-          navigate('/admin-dashboard');
-          break;
-        case 'manager':
-          navigate('/manager-dashboard');
-          break;
-        case 'user':
-        default:
-          navigate('/user-dashboard');
-          break;
+      // Only two roles: Admin and Staff
+      const role = userRole.toLowerCase();
+      if (role === 'admin') {
+        navigate('/admin-dashboard');
+      } else {
+        // Staff (or any other role) goes to staff dashboard
+        navigate('/staff-dashboard');
       }
     } catch (err) {
       // Handle login error
@@ -104,8 +99,8 @@ function Login() {
         <div className="login-form-container">
           {/* Logo */}
           <div className="logo">
-            <span className="logo-text">social</span>
-            <span className="logo-text-bold">connect</span>
+            <span className="logo-text">Health</span>
+            <span className="logo-text-bold">System</span>
             <svg className="logo-check" viewBox="0 0 24 24" fill="none">
               <path d="M5 13l4 4L19 7" stroke="#4a90e2" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
             </svg>

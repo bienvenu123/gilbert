@@ -4,110 +4,40 @@ import PatientManagement from './PatientManagement';
 import SurgeonManagement from './SurgeonManagement';
 import AnesthesistManagement from './AnesthesistManagement';
 import InsuranceManagement from './InsuranceManagement';
+import UserManagement from './UserManagement';
 import './Dashboard.css';
 
 function Dashboard() {
-  const [activeMenu, setActiveMenu] = useState('order');
-  const [activeTab, setActiveTab] = useState('all');
-  const [selectedRow, setSelectedRow] = useState(1);
+  const [activeMenu, setActiveMenu] = useState('dashboard');
   const [showUserMenu, setShowUserMenu] = useState(false);
   const user = authService.getCurrentUser();
-  const userRole = user?.role || 'user';
-
-  console.log('Dashboard rendering:', { user, userRole });
+  const userRole = (user?.role || 'staff').toLowerCase();
+  const isAdmin = userRole === 'admin';
+  const isStaff = !isAdmin;
 
   const handleLogout = () => {
-    // Use authService to logout (clears tokens and redirects)
     authService.logout();
   };
 
-  const orders = [
-    {
-      id: '#2032',
-      name: 'Brooklyn Zoe',
-      avatar: '👤',
-      address: '302 Soder Street, RUTLAND, VT, 05702',
-      date: '31 Jul 2020',
-      price: '$64.00',
-      status: 'Pending',
-      statusColor: 'orange'
-    },
-    {
-      id: '#2033',
-      name: 'John McCormick',
-      avatar: '👤',
-      address: '5095 Wilderman Street, CALAMAR, IA, 50232',
-      date: '01 Aug 2020',
-      price: '$35.00',
-      status: 'Dispatch',
-      statusColor: 'blue'
-    },
-    {
-      id: '#2034',
-      name: 'Sandra Pugh',
-      avatar: '👤',
-      address: '1640 Thom Street, KALE CITY, GA, 98955',
-      date: '02 Aug 2020',
-      price: '$74.00',
-      status: 'Completed',
-      statusColor: 'gray'
-    },
-    {
-      id: '#2035',
-      name: 'Vernie Hart',
-      avatar: '👤',
-      address: '2838 Oak Drive, DAVIS, DE, 19904',
-      date: '02 Aug 2020',
-      price: '$82.00',
-      status: 'Pending',
-      statusColor: 'orange'
-    },
-    {
-      id: '#2036',
-      name: 'Mark Clark',
-      avatar: '👤',
-      address: '1951 Augusta Park, NASSAU, NY, 00052',
-      date: '03 Aug 2020',
-      price: '$39.00',
-      status: 'Dispatch',
-      statusColor: 'green'
-    },
-    {
-      id: '#2037',
-      name: 'Frederick Foster',
-      avatar: '👤',
-      address: '3445 Fort Boulevard, IBIZA, CA, 93050',
-      date: '03 Aug 2020',
-      price: '$67.00',
-      status: 'Pending',
-      statusColor: 'orange'
-    }
-  ];
-
-  const menuItems = [
+  // Staff: same as admin but no User Management. Admin/Manager: full menu.
+  const allMenuItems = [
     { id: 'dashboard', name: 'Dashboard', icon: '📊' },
-    { id: 'order', name: 'Order', icon: '🛒' },
     { id: 'patients', name: 'Patients', icon: '🏥' },
     { id: 'surgeons', name: 'Surgeons', icon: '👨‍⚕️' },
     { id: 'anesthesists', name: 'Anesthesists', icon: '💉' },
     { id: 'insurances', name: 'Insurance', icon: '🛡️' },
-    { id: 'statistic', name: 'Statistic', icon: '📈' },
-    { id: 'product', name: 'Product', icon: '📦' },
-    { id: 'stock', name: 'Stock', icon: '📊' },
-    { id: 'offer', name: 'Offer', icon: '🏷️' }
+    { id: 'users', name: 'Users', icon: '👥' }
   ];
+  const menuItems = isStaff ? allMenuItems.filter((item) => item.id !== 'users') : allMenuItems;
 
   return (
     <div className="dashboard-container">
       {/* Sidebar */}
       <div className="sidebar">
         <div className="sidebar-header">
-          <h2 className="brand-name">eProduct</h2>
-          {(userRole === 'admin' || userRole === 'manager') && (
-            <span className="role-badge">
-              {userRole === 'admin' ? 'Administrator' : 'Manager'}
-            </span>
-          )}
+          <h2 className="brand-name">Health</h2>
+          {isAdmin && <span className="role-badge">Administrator</span>}
+          {isStaff && <span className="role-badge role-badge-staff">Staff</span>}
         </div>
 
         <nav className="sidebar-nav">
@@ -135,11 +65,20 @@ function Dashboard() {
         <div className="content-header">
           <div className="header-left">
             <h1 className="page-title">
-              {userRole === 'admin' ? 'Order Management' : 'Order'}
+              {activeMenu === 'dashboard' && 'Dashboard'}
+              {activeMenu === 'users' && 'User Management'}
+              {activeMenu === 'patients' && 'Patient Management'}
+              {activeMenu === 'surgeons' && 'Surgeon Management'}
+              {activeMenu === 'anesthesists' && 'Anesthesist Management'}
+              {activeMenu === 'insurances' && 'Insurance Management'}
             </h1>
             <p className="page-subtitle">
-              {userRole === 'admin' && 'Admin View - '}
-              {orders.length} orders found
+              {activeMenu === 'dashboard' && 'Hospital Management System - Admin View'}
+              {activeMenu === 'users' && 'Manage system users, roles, and access'}
+              {activeMenu === 'patients' && 'Manage patient records and medical information'}
+              {activeMenu === 'surgeons' && 'Manage surgeon staff and specialties'}
+              {activeMenu === 'anesthesists' && 'Manage anesthesia team members'}
+              {activeMenu === 'insurances' && 'Manage insurance providers and policies'}
             </p>
           </div>
           <div className="header-right">
@@ -179,162 +118,69 @@ function Dashboard() {
         </div>
 
         <div className="content-body">
-          {/* Render different content based on active menu */}
-          {activeMenu === 'patients' && <PatientManagement />}
-          {activeMenu === 'surgeons' && <SurgeonManagement />}
-          {activeMenu === 'anesthesists' && <AnesthesistManagement />}
-          {activeMenu === 'insurances' && <InsuranceManagement />}
+          {/* Render different content based on active menu (Users only for admin/manager) */}
+          {activeMenu === 'users' && !isStaff && <UserManagement />}
+          {activeMenu === 'patients' && <PatientManagement canDelete={!isStaff} />}
+          {activeMenu === 'surgeons' && <SurgeonManagement canDelete={!isStaff} />}
+          {activeMenu === 'anesthesists' && <AnesthesistManagement canDelete={!isStaff} />}
+          {activeMenu === 'insurances' && <InsuranceManagement canDelete={!isStaff} />}
           
-          {/* Original Order Management */}
-          {activeMenu === 'order' && (
-            <>
-              <div className="tabs-container">
-            <div className="tabs">
-              <button
-                className={`tab ${activeTab === 'all' ? 'active' : ''}`}
-                onClick={() => setActiveTab('all')}
-              >
-                All orders
-              </button>
-              <button
-                className={`tab ${activeTab === 'dispatch' ? 'active' : ''}`}
-                onClick={() => setActiveTab('dispatch')}
-              >
-                Dispatch
-              </button>
-              <button
-                className={`tab ${activeTab === 'pending' ? 'active' : ''}`}
-                onClick={() => setActiveTab('pending')}
-              >
-                Pending
-              </button>
-              <button
-                className={`tab ${activeTab === 'completed' ? 'active' : ''}`}
-                onClick={() => setActiveTab('completed')}
-              >
-                Completed
-              </button>
-            </div>
-            <div className="date-filters">
-              <div className="date-input">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                  <rect x="3" y="4" width="18" height="18" rx="2" strokeWidth="2"/>
-                  <path d="M16 2v4M8 2v4M3 10h18" strokeWidth="2"/>
-                </svg>
-                <span>30 Jul 2020</span>
+          {/* Dashboard Overview */}
+          {activeMenu === 'dashboard' && (
+            <div className="dashboard-overview">
+              <h2>Hospital Management System</h2>
+              <p className="dashboard-subtitle">
+                {isStaff ? 'Welcome to the staff dashboard. Select a section to manage data.' : 'Welcome to the admin dashboard. Select a menu item to manage your data.'}
+              </p>
+              
+              <div className="overview-grid">
+                <div className="overview-card">
+                  <div className="overview-icon">🏥</div>
+                  <h3>Patients</h3>
+                  <p>Manage patient records, surgeries, and medical information</p>
+                  <button className="overview-btn" onClick={() => setActiveMenu('patients')}>
+                    Manage Patients
+                  </button>
+                </div>
+                
+                <div className="overview-card">
+                  <div className="overview-icon">👨‍⚕️</div>
+                  <h3>Surgeons</h3>
+                  <p>Manage surgeon staff and their specialties</p>
+                  <button className="overview-btn" onClick={() => setActiveMenu('surgeons')}>
+                    Manage Surgeons
+                  </button>
+                </div>
+                
+                <div className="overview-card">
+                  <div className="overview-icon">💉</div>
+                  <h3>Anesthesists</h3>
+                  <p>Manage anesthesia team members</p>
+                  <button className="overview-btn" onClick={() => setActiveMenu('anesthesists')}>
+                    Manage Anesthesists
+                  </button>
+                </div>
+                
+                <div className="overview-card">
+                  <div className="overview-icon">🛡️</div>
+                  <h3>Insurance</h3>
+                  <p>Manage insurance providers and policies</p>
+                  <button className="overview-btn" onClick={() => setActiveMenu('insurances')}>
+                    Manage Insurance
+                  </button>
+                </div>
+                
+                {!isStaff && (
+                  <div className="overview-card">
+                    <div className="overview-icon">👥</div>
+                    <h3>Users</h3>
+                    <p>Manage system users, roles (Admin, Staff, Viewer), and access</p>
+                    <button className="overview-btn" onClick={() => setActiveMenu('users')}>
+                      Manage Users
+                    </button>
+                  </div>
+                )}
               </div>
-              <span className="date-separator">to</span>
-              <div className="date-input">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                  <rect x="3" y="4" width="18" height="18" rx="2" strokeWidth="2"/>
-                  <path d="M16 2v4M8 2v4M3 10h18" strokeWidth="2"/>
-                </svg>
-                <span>04 Aug 2020</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="table-container">
-            <table className="orders-table">
-              <thead>
-                <tr>
-                  <th>
-                    ID
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M7 10l5 5 5-5z"/>
-                    </svg>
-                  </th>
-                  <th>Name</th>
-                  <th>Address</th>
-                  <th>
-                    Date
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M7 10l5 5 5-5z"/>
-                    </svg>
-                  </th>
-                  <th>
-                    Price
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M7 10l5 5 5-5z"/>
-                    </svg>
-                  </th>
-                  <th>Status</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {orders.map((order, index) => (
-                  <tr
-                    key={order.id}
-                    className={selectedRow === index ? 'selected' : ''}
-                    onClick={() => setSelectedRow(index)}
-                  >
-                    <td className="order-id">{order.id}</td>
-                    <td>
-                      <div className="customer-info">
-                        <div className="customer-avatar">{order.avatar}</div>
-                        <span>{order.name}</span>
-                      </div>
-                    </td>
-                    <td className="address">{order.address}</td>
-                    <td>{order.date}</td>
-                    <td className="price">{order.price}</td>
-                    <td>
-                      <span className={`status-badge status-${order.statusColor}`}>
-                        <span className="status-dot"></span>
-                        {order.status}
-                      </span>
-                    </td>
-                    <td>
-                      <div className="action-buttons">
-                        <button className="action-btn">
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                            <circle cx="12" cy="12" r="1" strokeWidth="2"/>
-                            <circle cx="12" cy="5" r="1" strokeWidth="2"/>
-                            <circle cx="12" cy="19" r="1" strokeWidth="2"/>
-                          </svg>
-                        </button>
-                        <button className="action-btn">
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                            <path d="M19 9l-7 7-7-7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                          </svg>
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="pagination">
-            <span className="pagination-info">Showing 01-12 of 28</span>
-            <div className="pagination-controls">
-              <button className="pagination-btn">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                  <path d="M15 18l-6-6 6-6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-              </button>
-              <button className="pagination-btn active">1</button>
-              <button className="pagination-btn">2</button>
-              <button className="pagination-btn">3</button>
-              <button className="pagination-btn">4</button>
-              <button className="pagination-btn">5</button>
-              <button className="pagination-btn">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                  <path d="M9 18l6-6-6-6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-              </button>
-            </div>
-          </div>
-            </>
-          )}
-
-          {/* Placeholder for other menu items */}
-          {['dashboard', 'statistic', 'product', 'stock', 'offer'].includes(activeMenu) && (
-            <div className="placeholder-content">
-              <h3>Coming Soon</h3>
-              <p>This section is under development.</p>
             </div>
           )}
         </div>

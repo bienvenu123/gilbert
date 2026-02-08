@@ -2,7 +2,6 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Login from './components/Login';
 import Dashboard from './components/Dashboard';
-import UserDashboard from './components/UserDashboard';
 import ProtectedRoute from './components/ProtectedRoute';
 import './App.css';
 
@@ -24,24 +23,16 @@ function App() {
             } 
           />
           <Route 
-            path="/user-dashboard" 
+            path="/staff-dashboard" 
             element={
-              <ProtectedRoute requiredRole="user">
-                <UserDashboard />
-              </ProtectedRoute>
-            } 
-          />
-          <Route 
-            path="/manager-dashboard" 
-            element={
-              <ProtectedRoute requiredRole="manager">
+              <ProtectedRoute requiredRole="staff">
                 <Dashboard />
               </ProtectedRoute>
             } 
           />
           
           {/* Default dashboard redirect */}
-          <Route path="/dashboard" element={<Navigate to="/user-dashboard" replace />} />
+          <Route path="/dashboard" element={<Navigate to="/staff-dashboard" replace />} />
         </Routes>
       </div>
     </Router>

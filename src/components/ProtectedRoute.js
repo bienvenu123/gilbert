@@ -23,16 +23,12 @@ function ProtectedRoute({ children, requiredRole }) {
   // If role is required and user doesn't have it, redirect to appropriate dashboard
   if (requiredRole && userRole?.toLowerCase() !== requiredRole.toLowerCase()) {
     console.log('Wrong role, redirecting to correct dashboard');
-    // Redirect to correct dashboard based on actual role
-    switch(userRole?.toLowerCase()) {
-      case 'admin':
-        return <Navigate to="/admin-dashboard" replace />;
-      case 'manager':
-        return <Navigate to="/manager-dashboard" replace />;
-      case 'user':
-      default:
-        return <Navigate to="/user-dashboard" replace />;
+    // Only two roles: Admin and Staff
+    const role = userRole?.toLowerCase();
+    if (role === 'admin') {
+      return <Navigate to="/admin-dashboard" replace />;
     }
+    return <Navigate to="/staff-dashboard" replace />;
   }
 
   // User is authenticated and has correct role
